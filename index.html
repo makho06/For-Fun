@@ -2,8 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Big 2</title>
+<script>
+  // Screen layout by device, set before the page draws: <html data-device="phone|tablet|desktop" data-layout="...">.
+  // style.css lays out the table for each; desktop windows narrower than 600 px also get the phone layout.
+  // ?device=phone|tablet|desktop overrides the detection (to try a layout on a computer).
+  (function () {
+    var root = document.documentElement;
+    var forced = new URLSearchParams(location.search).get('device');
+    if (!/^(phone|tablet|desktop)$/.test(forced || '')) forced = null;
+    function device() {
+      if (forced) return forced;
+      var ua = navigator.userAgent;
+      var shortSide = Math.min(screen.width, screen.height);
+      var tabletUA = /iPad|Tablet|PlayBook|Silk|Kindle/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))
+        || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);          // iPadOS reports itself as a Mac
+      var phoneUA = (navigator.userAgentData && navigator.userAgentData.mobile)
+        || /Mobi|iPhone|iPod|Android.+Mobile|Windows Phone/i.test(ua);
+      var touch = matchMedia('(pointer: coarse)').matches;                  // the main pointer is a finger
+      if (tabletUA) return 'tablet';
+      if (phoneUA || touch) return shortSide < 600 ? 'phone' : 'tablet';
+      return 'desktop';
+    }
+    function apply() {
+      var d = device();
+      root.dataset.device = d;
+      root.dataset.layout = d === 'desktop' && innerWidth < 600 && !forced ? 'phone' : d;
+    }
+    apply();
+    addEventListener('resize', apply);
+  })();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,6 +41,8 @@
     <h1>Big 2</h1>
     <span id="round-info" class="round-info"></span>
     <div class="spacer"></div>
+    <button id="btn-menu" class="btn ghost menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div id="menu" class="menu">
     <label class="opt" title="Who the three computer players are">Opponents
       <select id="opponents"></select>
     </label>
@@ -27,6 +59,7 @@
     <label class="opt"><input type="checkbox" id="reveal"> Show computer hands</label>
     <button id="btn-rules" class="btn ghost">Rules</button>
     <button id="btn-new" class="btn ghost">New game</button>
+    </div>
   </header>
 
   <main class="main">

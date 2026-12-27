@@ -654,8 +654,14 @@
   $('btn-hint').addEventListener('click', hint);
   $('btn-redeal').addEventListener('click', redeal);
   $('btn-sort').addEventListener('click', toggleSort);
-  $('btn-rules').addEventListener('click', showRules);
+  // Phone layout: the options sit behind the Menu button (style.css shows them in the top bar elsewhere).
+  const closeMenu = () => { $('menu').classList.remove('open'); $('btn-menu').setAttribute('aria-expanded', 'false'); };
+  $('btn-menu').addEventListener('click', () => {
+    $('btn-menu').setAttribute('aria-expanded', String($('menu').classList.toggle('open')));
+  });
+  $('btn-rules').addEventListener('click', () => { closeMenu(); showRules(); });
   $('btn-new').addEventListener('click', () => {
+    closeMenu();
     if (app.roundNo > 0 && !confirm('Start a new game? Scores go back to zero.')) return;
     newGame();
   });

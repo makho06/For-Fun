@@ -169,7 +169,9 @@ body {
 .hand .card + .card { margin-left: calc(var(--cw) * -0.42); }
 .hand .card.group-start { margin-left: calc(var(--cw) * -0.18); }
 .hand .card { cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; }
-.hand .card:hover { transform: translateY(-6px); }
+@media (hover: hover) {               /* not on touch screens, where the lift sticks after a tap */
+  .hand .card:hover { transform: translateY(-6px); }
+}
 .hand .card.selected {
   transform: translateY(calc(var(--cw) * -0.3));
   box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgba(0, 0, 0, 0.45);
@@ -398,4 +400,159 @@ body {
   .side { flex-direction: row; }
   .side .panel { flex: 1; }
   .controls { flex-wrap: wrap; }
+}
+
+/* ------------------------------------------------------------ device layouts */
+/* <html data-layout="phone|tablet|desktop"> comes from the script at the top of index.html. Desktop uses
+   the rules above; tablet and phone adjust them. */
+
+.menu { display: contents; }          /* the options sit in the top bar, as if the wrapper were not there */
+.menu-btn { display: none; }
+body { touch-action: manipulation; }  /* no double-tap zoom when tapping cards quickly */
+
+@media (hover: none) and (pointer: coarse) {
+  .keys { display: none; }            /* the keyboard shortcuts in the rules */
+}
+
+/* ---- tablet: bigger cards and touch-size buttons */
+
+html[data-layout="tablet"] .btn { padding: 10px 18px; min-height: 44px; }
+html[data-layout="tablet"] .btn.ghost { min-height: 38px; padding: 6px 12px; }
+html[data-layout="tablet"] .hand { --cw: clamp(48px, min(calc((100vw - 380px) / 8.7), 10vh), 84px); }
+html[data-layout="tablet"] .controls {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+@media (max-width: 900px) {           /* tablet upright: the table takes the full width */
+  html[data-layout="tablet"] .hand { --cw: clamp(48px, min(calc((100vw - 60px) / 8.7), 9vh), 84px); }
+  html[data-layout="tablet"] .pile { --cw: clamp(48px, min(8vw, 7vh), 76px); }
+  html[data-layout="tablet"] .bot-hand { --cw: 40px; }
+}
+
+/* ---- phone: the three opponents in a row above the pile, your hand across the full width,
+   the buttons pinned to the bottom, the options behind a Menu button, the panels below the table */
+
+html[data-layout="phone"],
+html[data-layout="phone"] body { height: auto; }
+html[data-layout="phone"] body { min-height: 100vh; min-height: 100dvh; }
+
+html[data-layout="phone"] .topbar { padding: 6px 10px; gap: 6px 10px; }
+html[data-layout="phone"] .topbar h1 { font-size: 18px; }
+html[data-layout="phone"] .menu-btn { display: inline-block; }
+html[data-layout="phone"] .menu { display: none; }
+html[data-layout="phone"] .menu.open {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  flex-basis: 100%;                   /* its own lines below the title */
+  padding: 6px 0 4px;
+}
+html[data-layout="phone"] .menu .opt { justify-content: space-between; font-size: 15px; }
+html[data-layout="phone"] .menu .opt select { max-width: 68%; font-size: 15px; padding: 6px; }
+html[data-layout="phone"] .menu .btn { padding: 10px; }
+
+html[data-layout="phone"] .main {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 8px;
+  padding: 6px;
+}
+html[data-layout="phone"] .table {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "left top right"
+    "center center center"
+    "bottom bottom bottom";
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  min-height: calc(100vh - 160px);    /* fills the first screen; the panels are a scroll below */
+  min-height: calc(100dvh - 160px);
+}
+html[data-layout="phone"] .seat-left,
+html[data-layout="phone"] .seat-right { justify-content: flex-start; }
+html[data-layout="phone"] .seat { gap: 4px; min-width: 0; }
+html[data-layout="phone"] .seat .nameplate {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 6px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+html[data-layout="phone"] .action { min-height: 24px; justify-content: center; max-width: 100%; }
+html[data-layout="phone"] .bubble { white-space: normal; text-align: center; font-size: 12px; padding: 2px 8px; }
+
+/* computer hands: a small fan of backs; faces in two overlapping rows when shown */
+html[data-layout="phone"] .bot-hand { --cw: 16px; flex-direction: row; }
+html[data-layout="phone"] .seat .bot-hand .card + .card { margin: 0 0 0 calc(var(--cw) * -0.7); }
+html[data-layout="phone"] .bot-hand.faceup {
+  --cw: 26px;
+  display: grid;
+  grid-template-columns: repeat(7, calc(var(--cw) * 0.5));
+  grid-auto-rows: calc(var(--cw) * 0.87);
+  padding-right: calc(var(--cw) * 0.5);
+  padding-bottom: calc(var(--cw) * 0.53);
+}
+html[data-layout="phone"] .seat .bot-hand.faceup .card { margin: 0; }
+
+html[data-layout="phone"] .pile { --cw: min(16vw, 66px); }
+html[data-layout="phone"] .pile-label { font-size: 14px; }
+
+/* your hand: 13 cards across the screen (up to 3 extra gaps when sorted by suit) */
+html[data-layout="phone"] .hand { --cw: max(36px, min(calc((100vw - 24px) / 7.8), 64px)); max-width: 100%; }
+html[data-layout="phone"] .hand .card + .card { margin-left: calc(var(--cw) * -0.5); }
+html[data-layout="phone"] .hand .card.group-start { margin-left: calc(var(--cw) * -0.26); }
+
+html[data-layout="phone"] .controls {
+  position: sticky;
+  bottom: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+}
+html[data-layout="phone"] .status { flex: none; }
+html[data-layout="phone"] .status-main { font-size: 14px; }
+html[data-layout="phone"] .status-sub { min-height: 0; font-size: 13px; }
+html[data-layout="phone"] .buttons {   /* Redeal, Sort, Hint, Pass, Play */
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr 1fr 1.3fr;
+  gap: 6px;
+}
+html[data-layout="phone"] .buttons .btn { min-width: 0; min-height: 44px; padding: 6px 4px; font-size: 14px; line-height: 1.15; }
+
+html[data-layout="phone"] .side { flex-direction: column; overflow: visible; }
+html[data-layout="phone"] .log-scroll { max-height: 200px; }
+html[data-layout="phone"] .modal-panel { width: 94vw; padding: 16px; }
+
+/* phone on its side: West and East beside the pile, North and you on one line each, buttons beside the status */
+@media (orientation: landscape) {
+  html[data-layout="phone"] .table {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "left top right"
+      "left center right"
+      "bottom bottom bottom";
+    min-height: calc(100vh - 110px);
+    min-height: calc(100dvh - 110px);
+  }
+  html[data-layout="phone"] .seat-left,
+  html[data-layout="phone"] .seat-right { justify-content: center; }
+  html[data-layout="phone"] .seat-top { flex-direction: row; justify-content: center; }
+  html[data-layout="phone"] .seat-bottom { flex-direction: row; align-items: flex-end; justify-content: center; gap: 10px; }
+  html[data-layout="phone"] .you-row { flex-direction: column; align-items: center; gap: 4px; padding-bottom: 6px; }
+  html[data-layout="phone"] .pile { --cw: min(16vw, 60px, 12vh); }
+  html[data-layout="phone"] .hand { --cw: max(36px, min(calc((100vw - 160px) / 7.8), 64px, 14vh)); }
+  html[data-layout="phone"] .controls { flex-direction: row; align-items: center; }
+  html[data-layout="phone"] .status { flex: 1; }
+  html[data-layout="phone"] .buttons { display: flex; flex: 0 0 auto; }
+  html[data-layout="phone"] .buttons .btn { padding: 8px 12px; }
+  html[data-layout="phone"] .side { flex-direction: row; }
+  html[data-layout="phone"] .side .panel { flex: 1; min-width: 0; }
 }
