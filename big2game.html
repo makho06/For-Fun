@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Big 2</h1>
+    <span id="round-info" class="round-info"></span>
+    <div class="spacer"></div>
+    <label class="opt" title="Who the three computer players are">Opponents
+      <select id="opponents"></select>
+    </label>
+    <label class="opt" title="Which player the Hint button asks (in watch mode, it plays South)">Hint
+      <select id="hint-player"></select>
+    </label>
+    <label class="opt">Speed
+      <select id="speed">
+        <option value="1200">Slow</option>
+        <option value="700" selected>Normal</option>
+        <option value="300">Fast</option>
+      </select>
+    </label>
+    <label class="opt"><input type="checkbox" id="reveal"> Show computer hands</label>
+    <button id="btn-rules" class="btn ghost">Rules</button>
+    <button id="btn-new" class="btn ghost">New game</button>
+  </header>
+
+  <main class="main">
+    <section class="table">
+      <div class="seat seat-top" data-seat="2">
+        <div class="nameplate"><span class="name"></span><span class="count"></span></div>
+        <div class="bot-hand"></div>
+        <div class="action"></div>
+      </div>
+      <div class="seat seat-left" data-seat="3">
+        <div class="nameplate"><span class="name"></span><span class="count"></span></div>
+        <div class="bot-hand"></div>
+        <div class="action"></div>
+      </div>
+      <div class="center">
+        <div id="pile" class="pile"></div>
+        <div id="pile-label" class="pile-label"></div>
+      </div>
+      <div class="seat seat-right" data-seat="1">
+        <div class="nameplate"><span class="name"></span><span class="count"></span></div>
+        <div class="bot-hand"></div>
+        <div class="action"></div>
+      </div>
+      <div class="seat seat-bottom" data-seat="0">
+        <div class="you-row">
+          <div class="nameplate"><span class="name"></span><span class="count"></span></div>
+          <div class="action"></div>
+        </div>
+        <div id="hand" class="hand"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Scores</h2>
+        <table class="scores"><tbody id="score-body"></tbody></table>
+        <ol id="round-history" class="history"></ol>
+      </section>
+      <section class="panel">
+        <h2>Cards played <span id="played-count" class="h2-count"></span></h2>
+        <div id="tracker" class="tracker"></div>
+        <div id="tracker-legend" class="tracker-legend"></div>
+      </section>
+      <section class="panel log-panel">
+        <h2>This round</h2>
+        <div id="log-scroll" class="log-scroll"><ol id="log" class="log"></ol></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="controls">
+    <div class="status">
+      <div id="status-main" class="status-main"></div>
+      <div id="status-sub" class="status-sub"></div>
+    </div>
+    <div class="buttons">
+      <button id="btn-redeal" class="btn" title="Throw in this deal and deal again; the round is not scored (R)">Redeal</button>
+      <button id="btn-sort" class="btn" title="Sort your hand (S)">Sort by suit</button>
+      <button id="btn-hint" class="btn" title="Suggest a play (H)">Hint</button>
+      <button id="btn-pass" class="btn" title="Pass (P)">Pass</button>
+      <button id="btn-play" class="btn primary" title="Play the selected cards (Enter)">Play</button>
+    </div>
+  </footer>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="ai.js"></script>
+  <script src="lp.js"></script>
+  <script src="alp.js"></script>
+  <!-- The trained models (python/export_web.py weights), in menu order; the first is the default. -->
+  <script src="models/v2_dpres.js"></script>
+  <script src="models/v2_mlp.js"></script>
+  <script src="models/v1.js"></script>
+  <script src="models/v2_dp.js"></script>
+  <script src="model.js"></script>
+  <script src="think.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
